@@ -37,6 +37,7 @@ If the uploaded template is this one or a close sibling, expect the following, a
 - Emphasis: dates and key numbers in bold purple (#7030A0) at the start of a bullet; bold sub-headers inside the body ("Infections (1 Jan 2025):", "Outcome misclassification:"); → for consequences; a red rounded-rectangle outline to point at the key row of a table or the pooled estimate of a forest plot.
 - Archetypes seen: title; outline (plain bullet list); timeline-as-bullets + figure on the right; text left (about 40%) + large map or figure right; two figures side by side, each with a bold caption above; a full-width comparison table with one highlighted row; a study-summary table (design, duration, objectives) + site map + partner logos; a design diagram + formula explanation; limitations/cautions slides with bold sub-headers; an open-questions list; end.
 - Watch out for: think-cell OLE objects ("think-cell data - do not delete") on some slides and the theme's Office-default accent palette. Don't copy either into new slides. Several sample slides run 10+ bullets at 18 pt; match the look, not that density.
+- Asian text wrapping: the template was made on a Korean-language setup, and several layouts (the `Title and Text` layouts and the title slides) set `latinLnBrk="1"`. That is PowerPoint's "Allow Latin text to wrap in the middle of a word" (Paragraph → Asian Typography), so English words break mid-word in PowerPoint even when the LibreOffice render looks fine. Always turn it off (Step 5).
 
 ## Step 2: Gather the content and check fidelity
 
@@ -90,7 +91,29 @@ Show him the spec as a table in chat for short decks, or summarized when the .pp
    - slide numbers where the layout has them.
 5. Tables: header row in the template's table style, no more than about 6 rows × 5 columns, and font size 12 pt or above. Split larger tables or move them to a backup slide.
 6. Put the speaker notes into each slide's notes.
-7. Name the file after the talk, using only letters, digits, spaces and `. _ -` (for example `Typhoid WASH IVI seminar Dec2026.pptx`).
+7. **Turn Asian text wrapping off** in every deck, whatever the template. Just before saving, set `latinLnBrk="0"` wherever it is `"1"` (presentation default text style, masters, layouts, slides, notes), and write `latinLnBrk="0"` explicitly on every paragraph of the new slides, so no inherited setting can switch it back on:
+
+   ```python
+   from pptx.oxml.ns import qn
+   PPR = {qn('a:pPr'), qn('a:defPPr')} | {qn(f'a:lvl{i}pPr') for i in range(1, 10)}
+   def asian_wrap_off(prs):
+       parts = [prs.part._element]
+       for m in prs.slide_masters:
+           parts += [m._element] + [l._element for l in m.slide_layouts]
+       for s in prs.slides:
+           parts.append(s._element)
+           if s.has_notes_slide: parts.append(s.notes_slide._element)
+       for el in parts:
+           for e in el.iter():
+               if e.tag in PPR and e.get('latinLnBrk') == '1': e.set('latinLnBrk', '0')
+       for s in prs.slides:  # tables and text boxes included
+           for p in s._element.iter(qn('a:p')):
+               pPr = p.find(qn('a:pPr'))
+               if pPr is None:
+                   pPr = p.makeelement(qn('a:pPr'), {}); p.insert(0, pPr)
+               pPr.set('latinLnBrk', '0')
+   ```
+8. Name the file after the talk, using only letters, digits, spaces and `. _ -` (for example `Typhoid WASH IVI seminar Dec2026.pptx`).
 
 ## Step 6: Check before delivering
 
@@ -99,7 +122,8 @@ Show him the spec as a table in chat for short decks, or summarized when the .pp
    - overlaps with the logo, the slide number or the source line;
    - empty placeholders that show "Click to add text";
    - leftover sample content from the template;
-   - images that are stretched (keep the aspect ratio).
+   - images that are stretched (keep the aspect ratio);
+   - Asian text wrapping still on: unzip the .pptx and confirm `grep -r 'latinLnBrk="1"' ppt/` finds nothing. The LibreOffice render doesn't show mid-word breaks the way PowerPoint does, so check the XML, not the picture.
 2. Trace every number on every slide back to his source. Slides, notes and tables must agree.
 3. Check the density limits, that each headline makes a claim, and that every data slide has a source line.
 4. List all remaining `[INSERT]` and `[VERIFY]` tags.

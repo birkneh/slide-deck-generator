@@ -6,7 +6,7 @@ A Claude skill that builds presentation decks on Birkneh Tadesse's own PowerPoin
 2. **Gather and check content:** every number traced to a source; gaps marked `[INSERT: …]`, inconsistencies `[VERIFY: …]`.
 3. **Clarify or outline:** audience, length and key message if missing; outline first for longer decks.
 4. **Slide-by-slide spec:** archetype, takeaway headline, on-slide copy, visual placement, source line, speaker notes.
-5. **Build the .pptx** from a copy of the template, so logos, title bars and backgrounds stay intact.
+5. **Build the .pptx** from a copy of the template, so logos, title bars and backgrounds stay intact, with Asian text wrapping turned off so English words never break mid-word.
 6. **Check:** render every slide, fix overflow and density, re-trace the numbers.
 
 It includes a baseline description of his IVI template (from the Jan 2025 mpox talk) and caps density at 5–6 bullets per slide with body text at 18 pt or above.
